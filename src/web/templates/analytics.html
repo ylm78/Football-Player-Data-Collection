@@ -1,0 +1,105 @@
+{% extends "base_dashboard.html" %}
+
+{% block title %}Analyses & Insights - PL Data 2025/2026{% endblock %}
+
+{% block content %}
+<header class="mb-8">
+    <h2 class="text-4xl font-extrabold text-text-light">Analyses & Insights</h2>
+    <p class="text-text-muted mt-1">Tableaux de bord et visualisations avancées</p>
+</header>
+
+<!-- Section KPIs -->
+<section class="mb-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="kpi-section">
+    <div class="stat-badge bg-card-bg p-6 rounded-xl shadow-lg border-b-4 border-primary hover:shadow-2xl transition duration-300">
+        <div class="animate-pulse">
+            <div class="h-10 bg-background/50 rounded mb-2"></div>
+            <div class="h-4 bg-background/50 rounded w-3/4"></div>
+        </div>
+    </div>
+</section>
+
+<!-- Section principale -->
+<div class="bg-card-bg p-8 rounded-xl shadow-lg">
+    <div class="text-center">
+        <i class="fas fa-chart-line text-6xl text-primary mb-6"></i>
+        <h3 class="text-2xl font-bold text-text-light mb-4">Analyses en développement</h3>
+        <p class="text-text-muted mb-6">Les analyses détaillées seront disponibles une fois la collecte de données complétée.</p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8 text-left">
+            <div class="bg-background/50 p-6 rounded-xl">
+                <i class="fas fa-star text-primary text-2xl mb-3"></i>
+                <h4 class="text-lg font-semibold text-text-light mb-2">Classement des joueurs</h4>
+                <p class="text-text-muted text-sm">Classement des joueurs par danger score et performance</p>
+            </div>
+            
+            <div class="bg-background/50 p-6 rounded-xl">
+                <i class="fas fa-chart-bar text-primary text-2xl mb-3"></i>
+                <h4 class="text-lg font-semibold text-text-light mb-2">Statistiques globales</h4>
+                <p class="text-text-muted text-sm">Vue d'ensemble des métriques de la ligue</p>
+            </div>
+            
+            <div class="bg-background/50 p-6 rounded-xl">
+                <i class="fas fa-project-diagram text-primary text-2xl mb-3"></i>
+                <h4 class="text-lg font-semibold text-text-light mb-2">Graphiques et visualisations</h4>
+                <p class="text-text-muted text-sm">Représentations graphiques des données collectées</p>
+            </div>
+            
+            <div class="bg-background/50 p-6 rounded-xl">
+                <i class="fas fa-balance-scale text-primary text-2xl mb-3"></i>
+                <h4 class="text-lg font-semibold text-text-light mb-2">Comparaisons</h4>
+                <p class="text-text-muted text-sm">Comparaisons entre joueurs et équipes</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Charger les statistiques
+    async function loadStatistics() {
+        try {
+            const response = await fetch('/api/analytics/statistics');
+            const data = await response.json();
+            
+            const kpiSection = document.getElementById('kpi-section');
+            kpiSection.innerHTML = `
+                <div class="stat-badge bg-card-bg p-6 rounded-xl shadow-lg border-b-4 border-primary hover:shadow-2xl transition duration-300">
+                    <p class="text-4xl font-extrabold text-secondary">${data.total_players || 0}</p>
+                    <p class="text-sm text-text-muted mt-2 uppercase tracking-wider">Joueurs Totaux</p>
+                </div>
+                <div class="stat-badge bg-card-bg p-6 rounded-xl shadow-lg border-b-4 border-primary hover:shadow-2xl transition duration-300">
+                    <p class="text-4xl font-extrabold text-secondary">${data.total_teams || 0}</p>
+                    <p class="text-sm text-text-muted mt-2 uppercase tracking-wider">Équipes</p>
+                </div>
+                <div class="stat-badge bg-card-bg p-6 rounded-xl shadow-lg border-b-4 border-primary hover:shadow-2xl transition duration-300">
+                    <p class="text-4xl font-extrabold text-secondary">${data.players_with_market_value || 0}</p>
+                    <p class="text-sm text-text-muted mt-2 uppercase tracking-wider">Joueurs avec Valeur Marchande</p>
+                </div>
+                <div class="stat-badge bg-card-bg p-6 rounded-xl shadow-lg border-b-4 border-primary hover:shadow-2xl transition duration-300">
+                    <p class="text-2xl font-extrabold text-text-light flex items-center">
+                        <i class="fas fa-euro-sign text-secondary mr-2"></i> ${formatMarketValue(data.total_market_value || 0)}
+                    </p>
+                    <p class="text-sm text-text-muted mt-2 uppercase tracking-wider">Valeur Marchande Totale</p>
+                </div>
+            `;
+        } catch (error) {
+            console.error('Erreur lors du chargement des statistiques:', error);
+        }
+    }
+    
+    function formatMarketValue(value) {
+        if (!value || value === 0) return 'N/A';
+        if (value >= 1000000) {
+            return (value / 1000000).toFixed(2) + ' M€';
+        } else if (value >= 1000) {
+            return (value / 1000).toFixed(0) + ' K€';
+        }
+        return value.toFixed(0) + ' €';
+    }
+    
+    window.onload = () => {
+        loadStatistics();
+    };
+</script>
+{% endblock %}

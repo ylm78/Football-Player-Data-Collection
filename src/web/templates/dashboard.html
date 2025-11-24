@@ -1,0 +1,291 @@
+{% extends "base_dashboard.html" %}
+
+{% block title %}Dashboard Principal - PL Data 2025/2026{% endblock %}
+
+{% block extra_css %}
+<style>
+    .grid-kpi {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+    .grid-charts {
+        grid-template-columns: 2fr 1fr; 
+    }
+    /* Mobile: Les graphiques s'empilent */
+    @media (max-width: 1024px) {
+        .grid-charts {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+        <header class="mb-8">
+            <h2 class="text-4xl font-extrabold text-text-light">Tableau de Bord de la Premier League</h2>
+            <p class="text-text-muted mt-1">Saison 2025/2026 : Aperçu des données clés et des indicateurs de performance agrégés.</p>
+        </header>
+
+        <!-- Section 1: KPIs (Indicateurs Clés de Performance) -->
+        <section class="mb-10 grid grid-kpi gap-6" id="kpi-section">
+            <!-- Les KPIs seront chargés dynamiquement -->
+            <div class="stat-badge bg-card-bg p-6 rounded-xl shadow-lg border-b-4 border-primary hover:shadow-2xl transition duration-300">
+                <div class="animate-pulse">
+                    <div class="h-10 bg-background/50 rounded mb-2"></div>
+                    <div class="h-4 bg-background/50 rounded w-3/4"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Visualisations et Graphiques -->
+        <section class="grid grid-charts gap-6">
+            <!-- Grand Graphique : Classement Interactif -->
+            <div class="chart-container bg-card-bg p-6 rounded-xl shadow-lg lg:col-span-1">
+                <h3 class="text-xl font-semibold mb-4 border-b border-background/50 pb-2 flex items-center">
+                    <i class="fas fa-sort-numeric-down mr-2 text-primary"></i> Top Joueurs par Valeur Marchande
+                </h3>
+                <div id="chart-main" class="w-full h-80 bg-background/50 flex items-center justify-center rounded-lg text-text-muted text-lg italic">
+                    Chargement des données...
+                </div>
+            </div>
+
+            <!-- Colonne des Petits Graphiques -->
+            <div class="space-y-6 lg:col-span-1">
+                <!-- Petit Graphique 1 : Distribution par Équipe -->
+                <div class="chart-container bg-card-bg p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-semibold mb-4 border-b border-background/50 pb-2 flex items-center">
+                        <i class="fas fa-chart-bar mr-2 text-primary"></i> Joueurs par Équipe
+                    </h3>
+                    <div id="chart-small-1" class="w-full h-40 bg-background/50 flex items-center justify-center rounded-lg text-text-muted text-sm italic">
+                        Chargement...
+                    </div>
+                </div>
+
+                <!-- Petit Graphique 2 : Distribution par Position -->
+                <div class="chart-container bg-card-bg p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-semibold mb-4 border-b border-background/50 pb-2 flex items-center">
+                        <i class="fas fa-th-large mr-2 text-primary"></i> Répartition par Position
+                    </h3>
+                    <div id="chart-small-2" class="w-full h-40 bg-background/50 flex items-center justify-center rounded-lg text-text-muted text-sm italic">
+                        Chargement...
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Section 3: Tableaux de Données (Meilleurs Joueurs) -->
+        <section class="mt-10">
+            <h3 class="text-2xl font-bold text-text-light mb-4 flex items-center">
+                <i class="fas fa-star mr-2 text-primary"></i> Top 10 des Joueurs par Valeur Marchande
+            </h3>
+            <div class="bg-card-bg rounded-xl shadow-lg overflow-hidden">
+                <table class="min-w-full divide-y divide-background/50">
+                    <thead class="bg-card-bg/70">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">Rang</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">Joueur</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">Équipe</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">Poste</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">Nationalité</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider">Valeur Marchande</th>
+                        </tr>
+                    </thead>
+                    <tbody id="top-players-table" class="divide-y divide-background/30">
+                        <tr>
+                            <td colspan="6" class="px-6 py-4 text-center text-text-muted">Chargement des données...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+
+        // Fonction pour formater les valeurs monétaires
+        function formatMarketValue(value) {
+            if (!value || value === 0) return 'N/A';
+            if (value >= 1000000) {
+                return (value / 1000000).toFixed(2) + ' M€';
+            } else if (value >= 1000) {
+                return (value / 1000).toFixed(0) + ' K€';
+            }
+            return value.toFixed(0) + ' €';
+        }
+
+        // Fonction pour charger les statistiques
+        async function loadStatistics() {
+            try {
+                const response = await fetch('/api/analytics/statistics');
+                const data = await response.json();
+                
+                // Mettre à jour les KPIs
+                const kpiSection = document.getElementById('kpi-section');
+                kpiSection.innerHTML = `
+                    <div class="stat-badge bg-card-bg p-6 rounded-xl shadow-lg border-b-4 border-primary hover:shadow-2xl transition duration-300">
+                        <p class="text-4xl font-extrabold text-secondary">${data.total_players || 0}</p>
+                        <p class="text-sm text-text-muted mt-2 uppercase tracking-wider">Joueurs Totaux</p>
+                    </div>
+                    <div class="stat-badge bg-card-bg p-6 rounded-xl shadow-lg border-b-4 border-primary hover:shadow-2xl transition duration-300">
+                        <p class="text-4xl font-extrabold text-secondary">${data.total_teams || 0}</p>
+                        <p class="text-sm text-text-muted mt-2 uppercase tracking-wider">Équipes</p>
+                    </div>
+                    <div class="stat-badge bg-card-bg p-6 rounded-xl shadow-lg border-b-4 border-primary hover:shadow-2xl transition duration-300">
+                        <p class="text-4xl font-extrabold text-secondary">${data.players_with_market_value || 0}</p>
+                        <p class="text-sm text-text-muted mt-2 uppercase tracking-wider">Joueurs avec Valeur Marchande</p>
+                    </div>
+                    <div class="stat-badge bg-card-bg p-6 rounded-xl shadow-lg border-b-4 border-primary hover:shadow-2xl transition duration-300">
+                        <p class="text-2xl font-extrabold text-text-light flex items-center">
+                            <i class="fas fa-euro-sign text-secondary mr-2"></i> ${formatMarketValue(data.total_market_value || 0)}
+                        </p>
+                        <p class="text-sm text-text-muted mt-2 uppercase tracking-wider">Valeur Marchande Totale</p>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Erreur lors du chargement des statistiques:', error);
+            }
+        }
+
+        // Fonction pour charger les top joueurs
+        async function loadTopPlayers() {
+            try {
+                const response = await fetch('/api/players/top?limit=10');
+                const data = await response.json();
+                
+                const tableBody = document.getElementById('top-players-table');
+                if (data.players && data.players.length > 0) {
+                    tableBody.innerHTML = data.players.map((player, index) => `
+                        <tr class="hover:bg-background/50 transition duration-150 cursor-pointer">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-text-light">${index + 1}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-text-light">${player.name || 'N/A'}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-text-muted">${player.team_name || 'N/A'}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-primary">${player.position || 'N/A'}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-text-light">${player.nationality || 'N/A'}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-secondary">${formatMarketValue(player.market_value)}</td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tableBody.innerHTML = '<tr><td colspan="6" class="px-6 py-4 text-center text-text-muted">Aucune donnée disponible</td></tr>';
+                }
+            } catch (error) {
+                console.error('Erreur lors du chargement des top joueurs:', error);
+            }
+        }
+
+        // Fonction pour charger les graphiques
+        async function loadCharts() {
+            try {
+                // Charger les données pour les graphiques
+                const topPlayersResponse = await fetch('/api/players/top?limit=20');
+                const topPlayersData = await topPlayersResponse.json();
+                
+                // Graphique principal : Top joueurs par valeur marchande
+                const chartMain = document.getElementById('chart-main');
+                if (topPlayersData.players && topPlayersData.players.length > 0) {
+                    const top5 = topPlayersData.players.slice(0, 5);
+                    chartMain.innerHTML = `
+                        <div class="w-full h-full p-4">
+                            ${top5.map((player, index) => `
+                                <div class="mb-4 flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-bold mr-3">${index + 1}</div>
+                                    <div class="flex-1">
+                                        <div class="text-text-light font-semibold">${player.name}</div>
+                                        <div class="text-text-muted text-sm">${player.team_name || 'N/A'}</div>
+                                    </div>
+                                    <div class="text-secondary font-bold">${formatMarketValue(player.market_value)}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    chartMain.innerHTML = '<div class="text-center text-text-muted">Aucune donnée disponible</div>';
+                }
+
+                // Graphique 1 : Distribution par équipe
+                const playersResponse = await fetch('/api/players/list?limit=1000');
+                const playersData = await playersResponse.json();
+                
+                if (playersData.players) {
+                    const teamCounts = {};
+                    playersData.players.forEach(player => {
+                        const team = player.team_name || 'Inconnu';
+                        teamCounts[team] = (teamCounts[team] || 0) + 1;
+                    });
+                    
+                    const topTeams = Object.entries(teamCounts)
+                        .sort((a, b) => b[1] - a[1])
+                        .slice(0, 5);
+                    
+                    const chartSmall1 = document.getElementById('chart-small-1');
+                    chartSmall1.innerHTML = `
+                        <div class="w-full h-full p-2">
+                            ${topTeams.map(([team, count]) => `
+                                <div class="mb-2 flex items-center">
+                                    <div class="flex-1 text-sm text-text-light">${team}</div>
+                                    <div class="w-24 bg-background rounded-full h-2 mr-2">
+                                        <div class="bg-primary h-2 rounded-full" style="width: ${(count / Math.max(...topTeams.map(t => t[1]))) * 100}%"></div>
+                                    </div>
+                                    <div class="text-secondary text-sm font-bold w-8">${count}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+
+                // Graphique 2 : Distribution par position
+                if (playersData.players) {
+                    const positionCounts = {};
+                    playersData.players.forEach(player => {
+                        const pos = player.position || 'Inconnu';
+                        positionCounts[pos] = (positionCounts[pos] || 0) + 1;
+                    });
+                    
+                    const chartSmall2 = document.getElementById('chart-small-2');
+                    chartSmall2.innerHTML = `
+                        <div class="w-full h-full p-2">
+                            ${Object.entries(positionCounts).map(([pos, count]) => `
+                                <div class="mb-2 flex items-center">
+                                    <div class="flex-1 text-sm text-text-light">${pos}</div>
+                                    <div class="text-secondary text-sm font-bold">${count}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Erreur lors du chargement des graphiques:', error);
+            }
+        }
+
+        // Fonction pour charger les équipes dans le filtre
+        async function loadTeams() {
+            try {
+                const response = await fetch('/api/players/teams');
+                const data = await response.json();
+                
+                const teamFilter = document.getElementById('team-filter');
+                if (data.teams && data.teams.length > 0) {
+                    data.teams.forEach(team => {
+                        const option = document.createElement('option');
+                        option.value = team.name;
+                        option.textContent = team.name;
+                        teamFilter.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Erreur lors du chargement des équipes:', error);
+            }
+        }
+
+        // Charger toutes les données au démarrage
+        window.onload = async () => {
+            await Promise.all([
+                loadStatistics(),
+                loadTopPlayers(),
+                loadCharts(),
+                loadTeams()
+            ]);
+        };
+    </script>
+{% endblock %}
+

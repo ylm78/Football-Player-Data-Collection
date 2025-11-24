@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Test API Frontend</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #0F172A; color: #F8FAFC; }
+        .test { margin: 20px 0; padding: 15px; background: #1E293B; border-radius: 8px; }
+        .success { border-left: 4px solid #10B981; }
+        .error { border-left: 4px solid #EF4444; }
+        .loading { border-left: 4px solid #FCD34D; }
+        pre { background: #0F172A; padding: 10px; border-radius: 4px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test des APIs Frontend</h1>
+    <div id="results"></div>
+
+    <script>
+        const resultsDiv = document.getElementById('results');
+        
+        async function testAPI(name, url) {
+            const testDiv = document.createElement('div');
+            testDiv.className = 'test loading';
+            testDiv.innerHTML = `<h3>⏳ Test: ${name}</h3><p>URL: ${url}</p>`;
+            resultsDiv.appendChild(testDiv);
+            
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                testDiv.className = 'test success';
+                testDiv.innerHTML = `
+                    <h3>✅ ${name} - SUCCÈS</h3>
+                    <p><strong>URL:</strong> ${url}</p>
+                    <p><strong>Status:</strong> ${response.status}</p>
+                    <p><strong>Réponse:</strong></p>
+                    <pre>${JSON.stringify(data, null, 2).substring(0, 500)}${JSON.stringify(data, null, 2).length > 500 ? '...' : ''}</pre>
+                `;
+                return { success: true, data };
+            } catch (error) {
+                testDiv.className = 'test error';
+                testDiv.innerHTML = `
+                    <h3>❌ ${name} - ERREUR</h3>
+                    <p><strong>URL:</strong> ${url}</p>
+                    <p><strong>Erreur:</strong> ${error.message}</p>
+                `;
+                return { success: false, error: error.message };
+            }
+        }
+        
+        async function runTests() {
+            const tests = [
+                { name: 'Health Check', url: '/health' },
+                { name: 'Statistiques', url: '/api/analytics/statistics' },
+                { name: 'Liste des joueurs (5)', url: '/api/players/list?limit=5' },
+                { name: 'Top joueurs (5)', url: '/api/players/top?limit=5' },
+                { name: 'Liste des équipes', url: '/api/players/teams' },
+            ];
+            
+            for (const test of tests) {
+                await testAPI(test.name, test.url);
+                await new Promise(resolve => setTimeout(resolve, 500)); // Pause entre les tests
+            }
+            
+            // Résumé
+            const summary = document.createElement('div');
+            summary.className = 'test';
+            summary.innerHTML = '<h2>📊 Tests terminés</h2><p>Vérifiez les résultats ci-dessus.</p>';
+            resultsDiv.appendChild(summary);
+        }
+        
+        runTests();
+    </script>
+</body>
+</html>
+

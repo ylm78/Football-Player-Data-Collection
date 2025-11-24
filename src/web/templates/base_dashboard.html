@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PL Data 2025/2026 - Football Analytics{% endblock %}</title>
+    <!-- Chargement de Tailwind CSS pour un style moderne et rapide -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter pour un look professionnel -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <script>
+        // Configuration Tailwind personnalisée
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // Thème sombre inspiré du gazon et de la nuit
+                        'primary': '#0D9488', // Teal/Cyan foncé pour l'accentuation (boutons, icônes)
+                        'secondary': '#FCD34D', // Jaune/Or pour les valeurs clés
+                        'background': '#0F172A', // Slate 900, fond principal
+                        'card-bg': '#1E293B',   // Slate 800, fond des cartes
+                        'text-light': '#F8FAFC', // Slate 50, texte clair
+                        'text-muted': '#94A3B8', // Slate 400, texte secondaire
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Styles personnalisés pour la réactivité et les transitions */
+        .stat-badge {
+            transition: all 0.3s ease-in-out;
+        }
+        .stat-badge:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(13, 148, 136, 0.3), 0 4px 6px -2px rgba(13, 148, 136, 0.1);
+        }
+        .active-nav {
+            background-color: #0D9488;
+            color: #F8FAFC;
+            font-weight: 600;
+        }
+        .nav-item {
+            text-decoration: none;
+        }
+        {% block extra_css %}{% endblock %}
+    </style>
+</head>
+<body class="bg-background text-text-light min-h-screen flex">
+    <!-- Sidebar de Navigation -->
+    <aside id="sidebar" class="bg-card-bg w-64 p-5 shadow-2xl transition-all duration-300 transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 h-full z-20">
+        <h1 class="text-3xl font-extrabold text-primary mb-6 border-b-2 border-primary/50 pb-3">
+            <i class="fas fa-database mr-2"></i> DATA HUB PL
+        </h1>
+        <nav class="space-y-2" id="main-nav">
+            <!-- Boutons de Navigation -->
+            <a href="/dashboard" class="nav-item w-full flex items-center p-3 rounded-xl hover:bg-primary/20 text-text-muted hover:text-primary transition duration-200 {% if request.url.path == '/dashboard' or request.url.path == '/' %}active-nav{% endif %}">
+                <i class="fas fa-tachometer-alt mr-3 w-5"></i> Dashboard Principal
+            </a>
+            <a href="/players" class="nav-item w-full flex items-center p-3 rounded-xl hover:bg-primary/20 text-text-muted hover:text-primary transition duration-200 {% if request.url.path == '/players' %}active-nav{% endif %}">
+                <i class="fas fa-user-circle mr-3 w-5"></i> Liste des Joueurs
+            </a>
+            <a href="/players/top" class="nav-item w-full flex items-center p-3 rounded-xl hover:bg-primary/20 text-text-muted hover:text-primary transition duration-200 {% if request.url.path == '/players/top' %}active-nav{% endif %}">
+                <i class="fas fa-star mr-3 w-5"></i> Top 50 Joueurs
+            </a>
+            <a href="/analytics" class="nav-item w-full flex items-center p-3 rounded-xl hover:bg-primary/20 text-text-muted hover:text-primary transition duration-200 {% if request.url.path == '/analytics' %}active-nav{% endif %}">
+                <i class="fas fa-lightbulb mr-3 w-5"></i> Insights & Analyses
+            </a>
+            <a href="/standings" class="nav-item w-full flex items-center p-3 rounded-xl hover:bg-primary/20 text-text-muted hover:text-primary transition duration-200 {% if request.url.path == '/standings' %}active-nav{% endif %}">
+                <i class="fas fa-trophy mr-3 w-5"></i> Classement PL 25/26
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Bouton pour ouvrir/fermer la sidebar sur mobile -->
+    <button id="menu-toggle" class="lg:hidden fixed top-4 left-4 z-30 p-2 rounded-full bg-primary text-white shadow-lg focus:outline-none">
+        <i class="fas fa-bars text-xl"></i>
+    </button>
+
+    <!-- Contenu Principal -->
+    <main class="flex-1 p-6 md:p-10 transition-all duration-300">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        // Gestion de la sidebar (pour la réactivité mobile)
+        const sidebar = document.getElementById('sidebar');
+        const menuToggle = document.getElementById('menu-toggle');
+        
+        if (menuToggle) {
+            menuToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('-translate-x-full');
+                if (sidebar.classList.contains('-translate-x-full')) {
+                    menuToggle.innerHTML = '<i class="fas fa-bars text-xl"></i>';
+                } else {
+                    menuToggle.innerHTML = '<i class="fas fa-times text-xl"></i>';
+                }
+            });
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+

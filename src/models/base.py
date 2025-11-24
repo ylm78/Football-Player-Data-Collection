@@ -1,0 +1,20 @@
+"""Base model for all database models."""
+from datetime import datetime
+
+from sqlalchemy import Column, DateTime
+from sqlalchemy.orm import declarative_base
+
+# Use a single Base instance to avoid "Table already defined" errors
+# This ensures all models share the same metadata
+_base_registry = {}
+Base = declarative_base()
+
+
+class BaseModel(Base):
+    """Base model with common fields."""
+
+    __abstract__ = True
+
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
